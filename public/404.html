@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ссылка не найдена — {{EVENT_NAME}}</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #f0f4ff 0%, #faf5ff 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      color: #1e293b;
+    }
+    .container { max-width: 520px; width: 100%; text-align: center; }
+    .logo { width: 64px; height: 64px; margin: 0 auto 1.5rem; border-radius: 12px; object-fit: contain; }
+    .icon { font-size: 4rem; margin-bottom: 1rem; }
+    h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: 0.75rem; }
+    .subtitle { color: #64748b; margin-bottom: 2rem; line-height: 1.6; }
+    .slug-display { font-family: monospace; background: #e2e8f0; padding: 0.25rem 0.5rem; border-radius: 4px; }
+    .search-box { margin-bottom: 1.5rem; }
+    .search-box input {
+      width: 100%; padding: 0.75rem 1rem; border: 2px solid #e2e8f0;
+      border-radius: 10px; font-size: 1rem; outline: none;
+    }
+    .search-box input:focus { border-color: #6366f1; }
+    .similar, .popular { text-align: left; margin-bottom: 1.5rem; }
+    .similar h3, .popular h3 { font-size: 0.875rem; color: #64748b; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .link-list { list-style: none; }
+    .link-list li { margin-bottom: 0.5rem; }
+    .link-list a {
+      display: block; padding: 0.625rem 1rem; background: white;
+      border-radius: 8px; text-decoration: none; color: #4f46e5;
+      font-weight: 500; border: 1px solid #e2e8f0; transition: all 0.15s;
+    }
+    .link-list a:hover { border-color: #6366f1; background: #eef2ff; }
+    .btn-home {
+      display: inline-block; padding: 0.75rem 2rem; background: #4f46e5;
+      color: white; text-decoration: none; border-radius: 10px; font-weight: 600;
+      transition: background 0.15s;
+    }
+    .btn-home:hover { background: #4338ca; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <img class="logo" id="logo" src="{{LOGO_URL}}" alt="" style="display:none">
+    <div class="icon">🔍</div>
+    <h1>Ссылка не найдена</h1>
+    <p class="subtitle">
+      <span class="slug-display">{{BASE_DOMAIN}}/{{SLUG}}</span> не существует или срок действия истёк.<br>
+      Проверьте правильность написания.
+    </p>
+
+    <div class="search-box">
+      <input type="text" id="search" placeholder="Попробуйте найти нужную ссылку…" autocomplete="off">
+    </div>
+
+    <div class="similar hidden" id="similar-block">
+      <h3>Похожие ссылки</h3>
+      <ul class="link-list" id="similar-list"></ul>
+    </div>
+
+    <div class="popular hidden" id="popular-block">
+      <h3>Популярные ссылки</h3>
+      <ul class="link-list" id="popular-list"></ul>
+    </div>
+
+    <a class="btn-home" href="{{FALLBACK_URL}}">На главную мероприятия</a>
+  </div>
+
+  <script>
+    const similar = {{SIMILAR_JSON}};
+    const top = {{TOP_JSON}};
+    const domain = '{{BASE_DOMAIN}}';
+
+    const logo = document.getElementById('logo');
+    if (logo.src && !logo.src.endsWith('/')) logo.style.display = 'block';
+
+    function renderLinks(list, containerId, blockId) {
+      if (!list.length) return;
+      document.getElementById(blockId).classList.remove('hidden');
+      const ul = document.getElementById(containerId);
+      list.forEach(item => {
+        const slug = typeof item === 'string' ? item : item.slug;
+        const title = typeof item === 'string' ? slug : (item.title || slug);
+        const li = document.createElement('li');
+        li.innerHTML = `<a href="/${slug}">${domain}/${slug}${title !== slug ? ' — ' + title : ''}</a>`;
+        ul.appendChild(li);
+      });
+    }
+
+    renderLinks(similar, 'similar-list', 'similar-block');
+    renderLinks(top, 'popular-list', 'popular-block');
+
+    document.getElementById('search').addEventListener('keydown', e => {
+      if (e.key === 'Enter' && e.target.value.trim()) {
+        window.location.href = '/' + encodeURIComponent(e.target.value.trim().toLowerCase());
+      }
+    });
+  </script>
+</body>
+</html>
